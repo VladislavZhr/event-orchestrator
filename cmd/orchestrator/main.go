@@ -31,7 +31,6 @@ func main() {
 	brokers := splitCSV(mustEnv("KAFKA_BROKERS")) // "kafka1:29092,kafka2:29092,kafka3:29092"
 	ingressTopic := mustEnv("KAFKA_INGRESS_TOPIC")
 	groupID := mustEnv("KAFKA_GROUP_ID")
-	instanceID := strings.TrimSpace(os.Getenv("KAFKA_INSTANCE_ID")) // optional (static membership)
 
 	// Outbox publish
 	dvTopic := mustEnv("KAFKA_DV_TOPIC")
@@ -100,14 +99,6 @@ func main() {
 
 		// CommitInterval залишаємо 0, бо комітимо вручну через CommitManager.
 		CommitInterval: 0,
-
-		// Static membership (avoid useless full rebalances on restart)
-		GroupInstanceID: instanceID, // "" => disabled
-
-		// Cooperative / incremental rebalance
-		GroupBalancers: []kafka.GroupBalancer{
-			kafka.CooperativeStickyBalancer(),
-		},
 
 		// Timeouts (sane defaults for lab)
 		HeartbeatInterval: 3 * time.Second,
